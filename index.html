@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swish Lab · AP Calculus AB</title>
+<meta name="claude:search" content="Interactive basketball free-throw simulator for AP Calculus. Two sliders (release angle and release speed) change the position, velocity and acceleration graphs, with a six-run comparison table. Similar to a physics or projectile-motion lab. Hypothetical model with no air drag.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#dcd8cf;--acc:#e8630a;--blue:#2563eb;--red:#d6336c;--green:#16a34a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--card:#1e1e22;--fg:#f0eee8;--mut:#9a9aa3;--line:#35353b;--acc:#ff8a3d;--blue:#6ea0ff;--red:#ff6b9a;--green:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141416;--card:#1e1e22;--fg:#f0eee8;--mut:#9a9aa3;--line:#35353b;--acc:#ff8a3d;--blue:#6ea0ff;--red:#ff6b9a;--green:#4ade80;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+h1{margin:4px 0 0;font-size:1.7rem}h2{font-size:1.05rem;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:800px){.grid2,.grid3{grid-template-columns:1fr}}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.split .grid3{grid-template-columns:1fr 1fr}.split .grid3 .card:last-child{grid-column:1/-1}.split .grid3 .card{margin-bottom:0}.split>.card{margin-bottom:0}.trajcard{display:flex;flex-direction:column}.cwrap{position:relative;flex:1;min-height:240px}.cwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:800px){.split{grid-template-columns:1fr}.split .grid3{grid-template-columns:1fr}.cwrap{flex:none;aspect-ratio:16/10}.split .grid3 #c5{aspect-ratio:4/3}.split>.card{margin-bottom:14px}}
+label{display:flex;justify-content:space-between;font-weight:600;margin-top:8px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+button{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;margin:8px 6px 0 0}
+button.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+canvas{width:100%;display:block}
+#c2,#c4{aspect-ratio:4/3}#c5{aspect-ratio:8/3}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.ro div{background:var(--bg);border-radius:10px;padding:6px 10px}
+.ro small{display:block;color:var(--mut);font-size:.75rem}.ro b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+tr.pair td{background:var(--bg);color:var(--mut);font-weight:600}
+tr.run{cursor:pointer}tr.run:hover,tr.sel{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.make{color:var(--green);font-weight:700}.miss{color:var(--red);font-weight:700}
+.lab p{margin:6px 0}.lab code{background:var(--bg);padding:1px 6px;border-radius:6px}
+.note{color:var(--mut);font-size:.85rem}
+</style><style>
+:root{--bg:#f4efe6;--card:#fffdf9;--fg:#1c2230;--mut:#5f6675;--line:#e6dccb;--acc:#e8630a;--blue:#2563eb;--red:#d6336c;--green:#15803d;--sky1:#fff0dc;--sky2:#fffdf9;--shadow:0 1px 2px rgba(60,40,10,.06),0 10px 28px rgba(60,40,10,.09)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#161d31;--fg:#eef1f8;--mut:#a3adc2;--line:#2a3452;--acc:#ff8a3d;--blue:#7fb0ff;--red:#ff7aa8;--green:#4ade80;--sky1:#1c2848;--sky2:#161d31;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#161d31;--fg:#eef1f8;--mut:#a3adc2;--line:#2a3452;--acc:#ff8a3d;--blue:#7fb0ff;--red:#ff7aa8;--green:#4ade80;--sky1:#1c2848;--sky2:#161d31;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35)}
+body{background:radial-gradient(1100px 480px at 8% -8%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 65%),radial-gradient(900px 420px at 100% 0,color-mix(in srgb,var(--blue) 14%,transparent),transparent 65%),var(--bg)}
+.wrap{padding:24px 20px 40px}
+.hero{margin-top:4px}
+.chip{display:inline-block;padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);color:var(--fg);font-size:.78rem;font-weight:600;margin:0 6px 6px 0}
+h1{font-size:clamp(2.1rem,4.5vw,3.2rem);font-weight:800;letter-spacing:-.025em;margin:6px 0 4px;background:linear-gradient(90deg,var(--acc),#f59e0b 55%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:1.02rem;margin-bottom:20px}
+.card{border-radius:18px;box-shadow:var(--shadow);padding:16px 18px}
+h2{font-size:1.08rem;font-weight:700;letter-spacing:.01em;margin-bottom:12px}
+h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:9px;vertical-align:1px}
+label span:last-child{font-variant-numeric:tabular-nums;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 12px;font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;background:var(--line);outline:none;margin:10px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb36b,var(--acc));border:2px solid var(--card);box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:2px solid var(--card);box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+button{background:linear-gradient(135deg,#d9590a,#b84700);box-shadow:0 4px 12px rgba(200,80,0,.35);border-radius:999px;padding:10px 20px;transition:transform .12s,box-shadow .12s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(200,80,0,.4)}
+button.alt{background:transparent;box-shadow:none;border:1px solid var(--line);color:var(--fg)}
+button.alt:hover{background:var(--bg);box-shadow:none}
+.cwrap{border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--sky1),var(--sky2))}
+#c2,#c4,#c5{border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--sky1),var(--sky2))}
+.ro div{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 12%,var(--card)),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.ro small{font-weight:600;letter-spacing:.02em}
+.ro b{font-size:1.3rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.lab code{background:color-mix(in srgb,var(--blue) 11%,var(--bg));border-radius:8px;padding:2px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+th{background:var(--bg);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+td,th{padding:9px 12px}
+tr.pair td{background:color-mix(in srgb,var(--acc) 10%,var(--bg));color:var(--fg)}
+td.make::before{content:"\2713 "}td.miss::before{content:"\2717 "}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="chip">AP Calculus AB</span><span class="chip">Units 2–5</span><span class="chip">Beyond AB: parametric velocity</span></div>
+<h1>🏀 Swish Lab</h1>
+<p class="sub">AP Calculus AB · Units 2–5 + beyond-AB: parametric velocity and speed of a moving object</p>
+
+<div class="card">
+<h2>Controls</h2>
+<label><span>Release angle θ</span><span id="thv"></span></label><input id="th" type="range" min="20" max="90" step="1" value="50">
+<label><span>Release speed v₀</span><span id="vv"></span></label><input id="v" type="range" min="5" max="12" step="0.1" value="7.5">
+<label><span>Time t</span><span id="ttv"></span></label><input id="tt" type="range" min="0" max="1.3" step="0.01" value="0">
+<button id="shoot">Shoot</button><button class="alt" id="reset">Reset</button><button class="alt" id="pin">Pin as ghost</button><button class="alt" id="unpin">Clear ghost</button>
+<p class="note">Hypothetical model: release height 2.0 m, rim 3.05 m high and 4.57 m away (free-throw distance), no air drag or spin. A model is not proof of real-world behavior.</p>
+</div>
+
+<div class="split">
+<div class="card trajcard"><h2>Trajectory y vs. x <span class="note">(orange arrow = velocity, pink arrow = acceleration)</span></h2><div class="cwrap"><canvas id="c1"></canvas></div></div>
+<div class="grid3">
+<div class="card"><h2>Position r(t) · m</h2><canvas id="c4"></canvas></div>
+<div class="card"><h2>Velocity v(t) · m/s</h2><canvas id="c2"></canvas></div>
+<div class="card"><h2>Acceleration a(t) · m/s²</h2><canvas id="c5"></canvas></div>
+</div>
+
+</div>
+
+<div class="card"><h2>Live readouts</h2><div class="ro" id="ro"></div></div>
+<div class="card lab"><h2>Equations (use your current slider settings)</h2><div id="eq"></div></div>
+<div class="card lab"><h2>Calculus lab (updates with your settings)</h2><div id="lab"></div></div>
+
+<div class="card"><h2>Six-run comparison (click a row to load it)</h2>
+<div class="scroll"><table id="tbl"><thead><tr><th>Run</th><th>θ</th><th>v₀ (m/s)</th><th>Speed at rim (m/s)</th><th>Entry angle</th><th>Outcome</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Make means the ball is within 0.10 m of the rim center when it comes down through rim height. All values are computed from the model, not measured.</p></div>
+</div>
+<script>
+const g=9.8,H0=2,HX=4.57,HY=3.05,$=id=>document.getElementById(id);
+let th=50,v=7.5,t=0,play=false,last=0,ghost=null,cur,sel=2,C={};
+const RUNS=[['A','Pair A · vary only the angle',45,7.6],['A','',60,7.6],['B','Pair B · vary only the speed',50,7.5],['B','',50,8.2],['C','Pair C · flat and fast vs. straight up (limiting case)',30,10],['C','',90,7.5]];
+function sim(a,s){const r=a*Math.PI/180,vx0=s*Math.cos(r),vy0=s*Math.sin(r),D=vy0*vy0-2*g*(HY-H0);let tH=null,xH=null,sH=null,entry=null;
+ if(D>=0){tH=(vy0+Math.sqrt(D))/g;xH=vx0*tH;const vyH=vy0-g*tH;sH=Math.hypot(vx0,vyH);entry=Math.atan2(-vyH,vx0)*180/Math.PI}
+ return{th:a,v:s,vx0,vy0,tH,xH,sH,entry,tA:vy0/g,apex:H0+vy0*vy0/(2*g),tEnd:(vy0+Math.sqrt(vy0*vy0+2*g*H0))/g}}
+function at(s,u){const vx=s.vx0,vy=s.vy0-g*u,sp=Math.hypot(vx,vy);return{x:vx*u,y:H0+s.vy0*u-4.9*u*u,vx,vy,sp,phi:Math.atan2(vy,vx)*180/Math.PI}}
+const f=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'undefined';
+function outcome(s){if(s.tH==null)return['Never reaches rim height','miss'];const d=s.xH-HX;if(Math.abs(d)<=0.1)return['Make ('+(d>=0?'+':'')+d.toFixed(2)+' m)','make'];return[(d<0?'Short by ':'Long by ')+Math.abs(d).toFixed(2)+' m','miss']}
+function setup(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return[c,r.width,r.height]}
+function nice(r){const p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<=1.5?1:m<=3?2:m<=7?5:10)*p}
+function arrow(c,x0,y0,dx,dy,col){const L=Math.hypot(dx,dy);if(L<2)return;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+dx,y0+dy);c.stroke();const a=Math.atan2(dy,dx);c.beginPath();c.moveTo(x0+dx,y0+dy);c.lineTo(x0+dx-9*Math.cos(a-.4),y0+dy-9*Math.sin(a-.4));c.lineTo(x0+dx-9*Math.cos(a+.4),y0+dy-9*Math.sin(a+.4));c.fill()}
+function path(c,s,X,Y,u1){c.beginPath();const N=80;for(let i=0;i<=N;i++){const p=at(s,u1*i/N);i?c.lineTo(X(p.x),Y(p.y)):c.moveTo(X(p.x),Y(p.y))}c.stroke()}
+function traj(){const[c,W,Hh]=setup($('c1')),s=cur,xmax=Math.max(6,s.vx0*s.tEnd+.5),ymax=Math.max(4.5,s.apex+.7),ml=34,mb=26,mt=8,mr=8,sc=Math.min((W-ml-mr)/xmax,(Hh-mt-mb)/ymax),X=x=>ml+x*sc,Y=y=>Hh-mb-y*sc;
+ c.font='12px system-ui';const st=nice(Math.max(xmax,ymax)/6);
+ for(let k=0;k<=xmax;k+=st){c.fillStyle=C.mut;c.textAlign='center';c.fillText(+k.toFixed(1),X(k),Hh-mb+14)}
+ for(let k=0;k<=ymax;k+=st){c.strokeStyle=C.line;c.lineWidth=1;c.beginPath();c.moveTo(ml,Y(k));c.lineTo(W-mr,Y(k));c.stroke();c.fillStyle=C.mut;c.textAlign='right';c.fillText(+k.toFixed(1),ml-5,Y(k)+4)}
+ c.textAlign='right';c.fillStyle=C.mut;c.fillText('x (m)',W-mr,Hh-4);c.textAlign='left';c.fillText('y (m)',2,12);
+ c.strokeStyle=C.fg;c.lineWidth=2;c.beginPath();c.moveTo(ml,Y(0));c.lineTo(W-mr,Y(0));c.stroke();
+ c.strokeStyle=C.mut;c.lineWidth=1.2;for(let i=0;i<=4;i++){const u=-.225+i*.1125;c.beginPath();c.moveTo(X(HX+u),Y(HY));c.lineTo(X(HX+u*.5),Y(HY-.4));c.stroke()}c.beginPath();c.moveTo(X(HX-.17),Y(HY-.2));c.lineTo(X(HX+.17),Y(HY-.2));c.stroke();c.lineCap='round';c.lineWidth=5;c.strokeStyle=C.red;c.beginPath();c.moveTo(X(HX-.225),Y(HY));c.lineTo(X(HX+.225),Y(HY));c.stroke();
+ c.lineCap='round';c.lineWidth=7;c.strokeStyle=C.mut;c.beginPath();c.moveTo(X(HX+.4),Y(HY-.25));c.lineTo(X(HX+.4),Y(HY+1));c.stroke();c.lineWidth=2;c.strokeStyle=C.red;c.beginPath();c.moveTo(X(HX+.4),Y(HY+.05));c.lineTo(X(HX+.4),Y(HY+.45));c.stroke();c.lineCap='butt';
+ c.fillStyle=C.mut;c.fillRect(X(0)-3,Y(H0-1.9),6,Y(0)-Y(H0-1.9)-0);c.fillStyle=C.mut;c.beginPath();c.arc(X(0),Y(H0),5,0,7);c.fill();
+ if(ghost){c.setLineDash([3,5]);c.strokeStyle=C.mut;c.lineWidth=2;path(c,ghost,X,Y,ghost.tEnd);c.setLineDash([])}
+ c.setLineDash([5,5]);c.strokeStyle=C.blue;c.lineWidth=1.5;path(c,s,X,Y,s.tEnd);c.setLineDash([]);
+ c.lineWidth=3;path(c,s,X,Y,t);
+ const p=at(s,t);const br=Math.max(7,.12*sc),bx=X(p.x),by=Y(p.y),gr=c.createRadialGradient(bx-br*.3,by-br*.3,br*.15,bx,by,br);gr.addColorStop(0,'#ffb36b');gr.addColorStop(1,C.acc);c.fillStyle=gr;c.beginPath();c.arc(bx,by,br,0,7);c.fill();c.strokeStyle='rgba(60,25,0,.75)';c.lineWidth=1.3;c.beginPath();c.moveTo(bx-br,by);c.lineTo(bx+br,by);c.moveTo(bx,by-br);c.lineTo(bx,by+br);c.stroke();c.beginPath();c.arc(bx-br*1.05,by,br*.75,-1,1);c.stroke();c.beginPath();c.arc(bx+br*1.05,by,br*.75,Math.PI-1,Math.PI+1);c.stroke();
+ arrow(c,X(p.x),Y(p.y),p.vx*.25*sc,-p.vy*.25*sc,C.acc);arrow(c,X(p.x),Y(p.y),0,g*.1*sc,C.red);
+ c.fillStyle=C.mut;c.textAlign='left';c.fillText('Rim',X(HX)-10,Y(HY)-8)}
+function graph(cv,series,T,lo,hi,step,ylab){const[c,W,Hh]=setup(cv),L=44,R=10,Tp=36,B=30,X=u=>L+u/T*(W-L-R),Y=y=>Hh-B-(y-lo)/(hi-lo)*(Hh-B-Tp);c.font='12px system-ui';
+ for(let y=Math.ceil(lo/step)*step;y<=hi+1e-9;y+=step){c.strokeStyle=y===0?C.fg:C.line;c.lineWidth=1;c.beginPath();c.moveTo(L,Y(y));c.lineTo(W-R,Y(y));c.stroke();c.fillStyle=C.mut;c.textAlign='right';c.fillText(+y.toFixed(1),L-5,Y(y)+4)}
+ const ts=nice(T/5);for(let u=0;u<=T+1e-9;u+=ts){c.fillStyle=C.mut;c.textAlign='center';c.fillText(+u.toFixed(2),X(u),Hh-B+15)}
+ c.textAlign='right';c.fillStyle=C.mut;c.fillText('t (s)',W-R,Hh-3);c.textAlign='left';c.fillText(ylab,4,13);
+ let lx=L;series.forEach(s=>{c.fillStyle=s.col;c.fillRect(lx,21,12,4);c.fillStyle=C.fg;c.fillText(s.n,lx+16,27);lx+=c.measureText(s.n).width+30});
+ series.forEach(s=>{c.strokeStyle=s.col;c.lineWidth=2.4;c.beginPath();let pv=null;for(let i=0;i<=120;i++){const u=T*i/120,val=s.f(u);if(i===0||(pv!==null&&Math.abs(val-pv)>120))c.moveTo(X(u),Y(val));else c.lineTo(X(u),Y(val));pv=val}c.stroke();c.fillStyle=s.col;c.beginPath();c.arc(X(t),Y(s.f(t)),4.5,0,7);c.fill()});
+ c.strokeStyle=C.mut;c.setLineDash([3,4]);c.beginPath();c.moveTo(X(t),Tp-4);c.lineTo(X(t),Hh-B);c.stroke();c.setLineDash([])}
+function eqs(){const s=cur,a=f(s.vx0),b=f(s.vy0);
+ $('eq').innerHTML=`<p><b>Position:</b> <code>x(t) = v₀cosθ·t</code>, <code>y(t) = 2 + v₀sinθ·t − 4.9t²</code><br>With θ = ${th}° and v₀ = ${v.toFixed(1)} m/s: <code>x(t) = ${a}t</code>, <code>y(t) = 2 + ${b}t − 4.9t²</code></p>
+<p><b>Parametric velocity:</b> <code>v(t) = ⟨x′(t), y′(t)⟩ = ⟨v₀cosθ, v₀sinθ − 9.8t⟩</code><br>Now: <code>v(t) = ⟨${a}, ${b} − 9.8t⟩</code></p>
+<p><b>Speed:</b> <code>|v(t)| = √(x′(t)² + y′(t)²)</code><br>Now: <code>|v(t)| = √(${a}² + (${b} − 9.8t)²)</code></p>
+<p><b>Acceleration:</b> <code>a(t) = ⟨x″(t), y″(t)⟩ = ⟨0, −9.8⟩</code> m/s²</p>`}
+function lab(){const s=cur,p=at(s,t),tiny=p.sp<1e-6,dS=tiny?NaN:-g*p.vy/p.sp,dphi=tiny?NaN:-g*p.vx/(p.sp*p.sp)*180/Math.PI,Sf=u=>Math.hypot(s.vx0,s.vy0-g*u),num=(Sf(t+1e-4)-Sf(t-1e-4))/2e-4,o=outcome(s);
+ $('lab').innerHTML=`<p><b>Parametric position:</b> <code>x(t) = ${f(s.vx0)}t</code>, <code>y(t) = 2 + ${f(s.vy0)}t − 4.9t²</code></p>
+<p><b>Parametric velocity:</b> <code>x′(t) = ${f(s.vx0)}</code>, <code>y′(t) = ${f(s.vy0)} − 9.8t</code>. At t = ${f(t)} s: <code>⟨${f(p.vx)}, ${f(p.vy)}⟩ m/s</code>.</p>
+<p><b>Acceleration:</b> <code>x″ = 0</code>, <code>y″ = −9.8 m/s²</code> (constant and always pointing down).</p>
+<p><b>Why “parametric”:</b> x and y are both functions of the same parameter t, so the path is the curve ⟨x(t), y(t)⟩ and its velocity is the vector ⟨x′(t), y′(t)⟩, the derivative of each component. The ratio y′/x′ is the slope dy/dx of the path.</p>
+<p><b>Beyond AB · speed:</b> speed is <code>S = √(x′² + y′²)</code>. By the chain rule, <code>S′ = (x′x″ + y′y″)/S = −9.8·y′/S</code>.</p>
+<p>At t = ${f(t)} s: <code>S′ = ${f(dS)} m/s²</code> ${isNaN(dS)?'':(dS<-1e-9?'(slowing down: y′ and y″ have opposite signs)':dS>1e-9?'(speeding up: y′ and y″ have the same sign)':'')}.</p>
+<p><b>Check (central difference, not the formula):</b> [S(t+0.0001) − S(t−0.0001)]/0.0002 = <code>${f(num)}</code>${isNaN(dS)?'':(Math.abs(num-dS)<.01?' ✓ matches S′':' ✗ check the formula')}.</p>
+<p><b>Rim check:</b> ball reaches rim height (descending) at ${s.tH==null?'never':'t = '+f(s.tH,3)+' s, x = '+f(s.xH,3)+' m'} → <span class="${o[1]}">${o[0]}</span></p>`}
+function ro(){const p=at(cur,t),tiny=p.sp<1e-6;const d=[['Position r(t) = ⟨x, y⟩','m','⟨'+f(p.x)+', '+f(p.y)+'⟩'],['Parametric velocity v(t) = ⟨x′, y′⟩','m/s','⟨'+f(p.vx)+', '+f(p.vy)+'⟩'],['Speed |v(t)|','m/s',f(p.sp)],['Acceleration a(t) = ⟨x″, y″⟩','m/s²','⟨0, −9.80⟩']];
+ $('ro').innerHTML=d.map(a=>`<div><small>${a[0]} (${a[1]})</small><b>${a[2]}</b></div>`).join('')}
+function table(){let h='';RUNS.forEach((r,i)=>{if(r[1])h+=`<tr class="pair"><td colspan="6">${r[1]}</td></tr>`;const s=sim(r[2],r[3]),o=outcome(s);
+ h+=`<tr class="run${i===sel?' sel':''}" data-i="${i}"><td>${i+1}</td><td>${r[2]}°</td><td>${r[3].toFixed(1)}</td><td>${s.sH==null?'—':f(s.sH)}</td><td>${s.entry==null?'—':f(s.entry,1)+'°'}</td><td class="${o[1]}">${o[0]}</td></tr>`});
+ $('tbl').tBodies[0].innerHTML=h;[...document.querySelectorAll('tr.run')].forEach(r=>r.onclick=()=>{const i=+r.dataset.i;th=RUNS[i][2];v=RUNS[i][3];t=0;sel=i;$('th').value=th;$('v').value=v;refresh()})}
+function render(){const s=getComputedStyle(document.documentElement);['fg','mut','line','acc','blue','red','green'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim());
+ $('thv').textContent=th+'°';$('vv').textContent=v.toFixed(1)+' m/s';$('ttv').textContent=t.toFixed(2)+' s';$('tt').value=t;
+ traj();const T=cur.tEnd,PH=Math.ceil(Math.max(cur.vx0*T,cur.apex)),PS=nice(PH/4),vyE=cur.vy0-g*T,lo=Math.floor(Math.min(0,vyE)/2)*2,hi=Math.ceil(cur.v/2)*2;
+ graph($('c2'),[{n:'S',col:C.acc,f:u=>at(cur,u).sp},{n:'x′',col:C.blue,f:u=>cur.vx0},{n:'y′',col:C.red,f:u=>cur.vy0-g*u}],T,lo,hi,hi-lo>14?4:2,'m/s');
+ graph($('c4'),[{n:'x(t)',col:C.blue,f:u=>at(cur,u).x},{n:'y(t)',col:C.red,f:u=>at(cur,u).y}],T,0,PH,PS,'m');
+ graph($('c5'),[{n:'x″',col:C.blue,f:u=>0},{n:'y″',col:C.red,f:u=>-g}],T,-12,4,4,'m/s²');
+ ro();eqs();lab();document.querySelectorAll('tr.run').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel&&RUNS[sel][2]===th&&RUNS[sel][3]===v))}
+function refresh(){cur=sim(th,v);$('tt').max=cur.tEnd.toFixed(2);t=Math.min(t,cur.tEnd);render()}
+function tick(n){if(!play)return;t+=(n-last)/1000*.5;last=n;if(t>=cur.tEnd){t=cur.tEnd;play=false}render();if(play)requestAnimationFrame(tick)}
+$('th').oninput=e=>{th=+e.target.value;refresh()};$('v').oninput=e=>{v=+e.target.value;refresh()};
+$('tt').oninput=e=>{play=false;t=+e.target.value;render()};
+$('shoot').onclick=()=>{t=0;play=true;last=performance.now();requestAnimationFrame(tick)};
+$('reset').onclick=()=>{play=false;t=0;render()};
+$('pin').onclick=()=>{ghost=sim(th,v);render()};$('unpin').onclick=()=>{ghost=null;render()};
+window.addEventListener('resize',render);
+table();refresh();
+</script></body></html>
